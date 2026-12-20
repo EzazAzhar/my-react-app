@@ -9,15 +9,38 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Install Dependencies') {
             steps {
-                sh 'docker build -t my-react-app:v1 .'
+                sh 'npm ci'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'React Docker image built successfully'
+                sh 'npm run test:run'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t my-react-app:v1 .'
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker tag my-react-app:v1 "$DOCKER_USER/my-react-app:v1"
+                        docker push "$DOCKER_USER/my-react-app:v1"
+                        docker logout
+                    '''
+                }
             }
         }
 
