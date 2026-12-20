@@ -1,0 +1,4 @@
+*{margin:0;padding:0}
+body{min-width:320px;min-height:100vh}
+button,a{-webkit-tap-highlight-color:transparent}
+::selection{background:#4c91ff;color:white}
